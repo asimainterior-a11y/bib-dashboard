@@ -7,160 +7,140 @@ import { QRCodeSVG } from 'qrcode.react'
 export default function LiveDashboard() {
   const [peserta, setPeserta] = useState<any[]>([])
   const [selectedPeserta, setSelectedPeserta] = useState<any | null>(null)
+  const [showPopUp, setShowPopUp] = useState<any | null>(null)
   const [audioReady, setAudioReady] = useState(false)
   const bellRef = useRef<HTMLAudioElement | null>(null)
 
+  // Inisialisasi Audio Bell
   useEffect(() => {
     bellRef.current = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3')
     bellRef.current.load()
   }, [])
 
-// 1. Definisikan Fungsi Utama
-const ucapSelamatDatang = (nama: string) => {
-  if (!audioReady) return;
+  // 1. Fungsi Utama: Suara + PopUp Robotic
+  const ucapSelamatDatang = (dataPeserta: any) => {
+    if (!audioReady) return;
 
-  const gelarMap: { [key: string]: string } = {
-    // --- KEAGAMAAN & SOSIAL ---
-    "\\bhj\\.?\\b": "Ibu Haji",
-    "\\bh\\.?\\b": "Bapak Haji",
-    "\\bkh\\.?\\b": "Kiai Haji",
-    "\\brd\\.?\\b": "Raden",
-    "\\br\\.?\\b": "Raden",
-    "\\bust\\.?\\b": "Ustadz",
+    // Trigger PopUp Visual
+    setShowPopUp(dataPeserta);
+    
+    // Auto-close PopUp setelah 5 detik
+    setTimeout(() => {
+      setShowPopUp(null);
+    }, 10000);
 
-    // --- MEDIS & PROFESI ---
-    "\\bdr\\.?\\b": "Dokter",
-    "\\bdrg\\.?\\b": "Dokter Gigi",
-    "\\bprof\\.?\\b": "Profesor",
-    "\\bapt\\.?\\b": "Apoteker",
-    "\\bners\\b|\\bns\\.?\\b": "Ners",
-    "\\bpsi\\.?\\b": "Psikolog",
+    const gelarMap: { [key: string]: string } = {
+      "\\bhj\\.?\\b": "Ibu Haji",
+      "\\bh\\.?\\b": "Bapak Haji",
+      "\\bkh\\.?\\b": "Kiai Haji",
+      "\\brd\\.?\\b": "Raden",
+      "\\br\\.?\\b": "Raden",
+      "\\bust\\.?\\b": "Ustadz",
+      "\\bdr\\.?\\b": "Dokter",
+      "\\bdrg\\.?\\b": "Dokter Gigi",
+      "\\bprof\\.?\\b": "Profesor",
+      "\\bapt\\.?\\b": "Apoteker",
+      "\\bners\\b|\\bns\\.?\\b": "Ners",
+      "\\bpsi\\.?\\b": "Psikolog",
+      "\\bs\\.pd\\.?\\bi?": "Sarjana Pendidikan",
+      "\\bs\\.t\\.?\\b|\\bst\\b": "Sarjana Teknik",
+      "\\bs\\.h\\.?\\b|\\bsh\\b": "Sarjana Hukum",
+      "\\bs\\.e\\.?\\b|\\bse\\b": "Sarjana Ekonomi",
+      "\\bs\\.kom\\.?\\b|\\bskom\\b": "Sarjana Komputer",
+      "\\bs\\.sos\\.?\\b|\\bssos\\b": "Sarjana Sosial",
+      "\\bs\\.si\\.?\\b|\\bssi\\b": "Sarjana Sains",
+      "\\bs\\.ked\\.?\\b|\\bsked\\b": "Sarjana Kedokteran",
+      "\\bs\\.ag\\.?\\b|\\bsag\\b": "Sarjana Agama",
+      "\\bs\\.psi\\.?\\b|\\bspsi\\b": "Sarjana Psikologi",
+      "\\bs\\.pt\\.?\\b|\\bspt\\b": "Sarjana Peternakan",
+      "\\bs\\.ip\\.?\\b|\\bsip\\b": "Sarjana Ilmu Politik",
+      "\\bs\\.keb\\.?\\b|\\bskeb\\b": "Sarjana Kebidanan",
+      "\\bm\\.pd\\.?\\bi?": "Magister Pendidikan",
+      "\\bm\\.t\\.?\\b|\\bmt\\b": "Magister Teknik",
+      "\\bm\\.h\\.?\\b|\\bmh\\b": "Magister Hukum",
+      "\\bm\\.e\\.?\\b|\\bme\\b": "Magister Ekonomi",
+      "\\bm\\.kom\\.?\\b|\\bmkom\\b": "Magister Komputer",
+      "\\bm\\.si\\.?\\b|\\bmsi\\b": "Magister Sains",
+      "\\bm\\.ag\\.?\\b|\\bmag\\b": "Magister Agama",
+      "\\bm\\.m\\.?\\b|\\bmm\\b": "Magister Manajemen",
+      "\\bm\\.ba\\.?\\b|\\bmba\\b": "Magister Bisnis Administrasi",
+      "\\bdr\\.(?!\\s*g)": "Doktor",
+    };
 
-    // --- AKADEMIK S1 (SARJANA) ---
-    "\\bs\\.pd\\.?\\bi?": "Sarjana Pendidikan",
-    "\\bs\\.t\\.?\\b|\\bst\\b": "Sarjana Teknik",
-    "\\bs\\.h\\.?\\b|\\bsh\\b": "Sarjana Hukum",
-    "\\bs\\.e\\.?\\b|\\bse\\b": "Sarjana Ekonomi",
-    "\\bs\\.kom\\.?\\b|\\bskom\\b": "Sarjana Komputer",
-    "\\bs\\.sos\\.?\\b|\\bssos\\b": "Sarjana Sosial",
-    "\\bs\\.si\\.?\\b|\\bssi\\b": "Sarjana Sains",
-    "\\bs\\.ked\\.?\\b|\\bsked\\b": "Sarjana Kedokteran",
-    "\\bs\\.ag\\.?\\b|\\bsag\\b": "Sarjana Agama",
-    "\\bs\\.psi\\.?\\b|\\bspsi\\b": "Sarjana Psikologi",
-    "\\bs\\.pt\\.?\\b|\\bspt\\b": "Sarjana Peternakan",
-    "\\bs\\.ip\\.?\\b|\\bsip\\b": "Sarjana Ilmu Politik",
-    "\\bs\\.keb\\.?\\b|\\bskeb\\b": "Sarjana Kebidanan",
+    if (bellRef.current) {
+      bellRef.current.currentTime = 0;
+      bellRef.current.play().then(() => {
+        setTimeout(() => {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            let namaDiucapkan = dataPeserta.nama.toLowerCase();
+            Object.keys(gelarMap).forEach((pola) => {
+              const regex = new RegExp(pola, "gi");
+              namaDiucapkan = namaDiucapkan.replace(regex, gelarMap[pola]);
+            });
 
-    // --- AKADEMIK S2 (MAGISTER) ---
-    "\\bm\\.pd\\.?\\bi?": "Magister Pendidikan",
-    "\\bm\\.t\\.?\\b|\\bmt\\b": "Magister Teknik",
-    "\\bm\\.h\\.?\\b|\\bmh\\b": "Magister Hukum",
-    "\\bm\\.e\\.?\\b|\\bme\\b": "Magister Ekonomi",
-    "\\bm\\.kom\\.?\\b|\\bmkom\\b": "Magister Komputer",
-    "\\bm\\.si\\.?\\b|\\bmsi\\b": "Magister Sains",
-    "\\bm\\.ag\\.?\\b|\\bmag\\b": "Magister Agama",
-    "\\bm\\.m\\.?\\b|\\bmm\\b": "Magister Manajemen",
-    "\\bm\\.ba\\.?\\b|\\bmba\\b": "Magister Bisnis Administrasi",
+            const text = `Assalamualaikum saudariku, ukhti ${namaDiucapkan}. Selamat mengikuti kelas dan bahagia selalu.`;
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voices = window.speechSynthesis.getVoices();
+            const indonesianVoice = 
+              voices.find(v => v.lang === 'id-ID' && v.name.includes('Google')) || 
+              voices.find(v => v.lang === 'id-ID' && v.name.toLowerCase().includes('female')) ||
+              voices.find(v => v.lang === 'id-ID');
 
-    // --- AKADEMIK S3 (DOKTOR) ---
-    "\\bdr\\.(?!\\s*g)": "Doktor",
+            if (indonesianVoice) utterance.voice = indonesianVoice;
+            utterance.lang = "id-ID";
+            utterance.pitch = 1.1;
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+          }
+        }, 1800); 
+      }).catch((err) => console.error("Audio error:", err));
+    }
   };
 
-  if (bellRef.current) {
-    bellRef.current.currentTime = 0;
-    bellRef.current.play().then(() => {
-      // Jeda ditingkatkan ke 1.8 detik karena bel Freesound ini punya gema yang indah
-      setTimeout(() => {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
+  // 2. Logika Real-time Subscription
+  useEffect(() => {
+    const fetchLatest = async () => {
+      try {
+        const result = await client.fetch(
+          `*[_type == "pendaftar"] | order(_createdAt desc)`,
+          {},
+          { cache: 'no-store', next: { revalidate: 0 } }
+        )
+        setPeserta(result)
+      } catch (err) { console.error(err) }
+    }
 
-          let namaDiucapkan = nama.toLowerCase();
-          Object.keys(gelarMap).forEach((pola) => {
-            const regex = new RegExp(pola, "gi");
-            namaDiucapkan = namaDiucapkan.replace(regex, gelarMap[pola]);
-          });
+    fetchLatest()
 
-          const text = `Assalamualaikum saudariku, ukhti ${namaDiucapkan}. Selamat mengikuti kelas dan bahagia selalu.`;
-          const utterance = new SpeechSynthesisUtterance(text);
-
-          // Pilih suara Google Indonesia yang jernih
-          const voices = window.speechSynthesis.getVoices();
-          const indonesianVoice = 
-            voices.find(v => v.lang === 'id-ID' && v.name.includes('Google')) || 
-            voices.find(v => v.lang === 'id-ID' && v.name.toLowerCase().includes('female')) ||
-            voices.find(v => v.lang === 'id-ID');
-
-          if (indonesianVoice) utterance.voice = indonesianVoice;
-
-          utterance.lang = "id-ID";
-          utterance.pitch = 1.1; // Memberikan kesan ceria
-          utterance.rate = 0.85; // Artikulasi jelas
-          utterance.volume = 1.0;
-
-          window.speechSynthesis.speak(utterance);
-        }
-      }, 1800); 
-    }).catch((err) => console.error("Audio error:", err));
-  }
-};
-
-// 2. Logika Real-time Subscription & Fetching
-useEffect(() => {
-  const fetchLatest = async () => {
-    try {
-      const result = await client.fetch(
-        `*[_type == "pendaftar"] | order(_createdAt desc)`,
-        {},
-        { cache: 'no-store', next: { revalidate: 0 } }
-      )
-      setPeserta(result)
-    } catch (err) { console.error(err) }
-  }
-
-  fetchLatest()
-
-  const subscription = client
-    .listen(`*[_type == "pendaftar"]`)
-    .subscribe((update) => {
-      if (update.transition === 'update') {
-        const prevDoc = update.previous as any
-        const currDoc = update.result as any
-        
-        // Cek apakah status berubah dari belum hadir ke hadir
-        if (currDoc && currDoc.hadir === true && (!prevDoc || prevDoc.hadir === false)) {
-          ucapSelamatDatang(currDoc.nama)
+    const subscription = client
+      .listen(`*[_type == "pendaftar"]`)
+      .subscribe((update) => {
+        if (update.transition === 'update') {
+          const prevDoc = update.previous as any
+          const currDoc = update.result as any
+          if (currDoc && currDoc.hadir === true && (!prevDoc || prevDoc.hadir === false)) {
+            ucapSelamatDatang(currDoc) // Mengirim objek lengkap
+            fetchLatest()
+          }
+        } else {
           fetchLatest()
         }
-      } else {
-        fetchLatest()
-      }
-    })
+      })
 
-  const interval = setInterval(fetchLatest, 10000)
-  
-  return () => {
-    subscription.unsubscribe()
-    clearInterval(interval)
-  }
-}, [audioReady])
-
-// 3. Render Tag Audio (Masukkan ini di bagian return JSX kamu)
-/*
-  <audio 
-    ref={bellRef} 
-    src="https://freesound.org/data/previews/845/845147_14022634-lq.mp3" 
-    preload="auto" 
-  />
-*/
-
-
+    const interval = setInterval(fetchLatest, 10000)
+    return () => {
+      subscription.unsubscribe()
+      clearInterval(interval)
+    }
+  }, [audioReady])
 
   return (
     <div className="min-h-screen bg-[#060b18] p-4 md:p-10 text-white font-sans overflow-x-hidden selection:bg-yellow-500 selection:text-black">
       
       {/* OVERLAY AKTIVASI */}
       {!audioReady && (
-        <div className="fixed inset-0 z-[150] bg-black/95 backdrop-blur-2xl flex items-center justify-center p-6 text-center" onClick={() => setAudioReady(true)}>
+        <div className="fixed inset-0 z-[250] bg-black/95 backdrop-blur-2xl flex items-center justify-center p-6 text-center" onClick={() => setAudioReady(true)}>
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -172,7 +152,128 @@ useEffect(() => {
         </div>
       )}
 
-      {/* MODAL DETAIL PESERTA */}
+      {/* ROBOTIC WELCOME POPUP (SCIENCE/PSIKOLOGIS) */}
+          <AnimatePresence>
+            {showPopUp && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[200] flex items-center justify-center p-6 pointer-events-none"
+              >
+                <div className="absolute inset-0 bg-[#060b18]/80 backdrop-blur-xl" />
+                
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0, rotateY: 30 }}
+                  animate={{ scale: 1, opacity: 1, rotateY: 0 }}
+                  exit={{ scale: 1.1, opacity: 0, filter: "blur(20px)" }}
+                  transition={{ type: "spring", stiffness: 100 }}
+                  className="relative w-full max-w-4xl bg-[#0a1120]/95 border-2 border-cyan-500/30 rounded-[3.5rem] overflow-hidden shadow-[0_0_150px_rgba(6,182,212,0.2)]"
+                >
+                  {/* SCANNING GRID BACKGROUND */}
+                  <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#0891b2_1px,transparent_1px),linear-gradient(to_bottom,#0891b2_1px,transparent_1px)] bg-[size:40px_40px]" />
+                  
+                  {/* MOVING SCANNER LINE */}
+                  <motion.div 
+                    initial={{ y: -100 }}
+                    animate={{ y: 600 }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                    className="absolute inset-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_30px_cyan] z-20"
+                  />
+
+                  <div className="p-12 relative z-30">
+                    {/* TOP BAR: IDENTITY HEADER */}
+                    <div className="flex justify-between items-start mb-10">
+                      <div>
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="flex gap-1">
+                            {[1, 2, 3].map(i => <motion.span key={i} animate={{ opacity: [0, 1, 0] }} transition={{ repeat: Infinity, duration: 1, delay: i*0.2 }} className="h-2 w-2 bg-cyan-500 rounded-full" />)}
+                          </div>
+                          <p className="text-[18px] font-black text-cyan-400 tracking-[0.2em] uppercase">JV Wasthu Diagnostic System</p>
+                        </div>
+                        <h2 className="text-7xl font-black italic tracking-tighter text-white uppercase leading-none mb-2">
+                          {showPopUp.nama}
+                        </h2>
+                        <div className="inline-block px-4 py-1 bg-cyan-500 text-black text-[10px] font-black uppercase tracking-widest rounded-full">
+                          {showPopUp.pekerjaan || "Professional Participant"}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] text-slate-500 font-mono mb-1 tracking-widest">ENCRYPTION: AES-256</p>
+                        <div className="text-3xl font-black text-yellow-500 italic leading-none">STATUS: {showPopUp.paket}</div>
+                        <p className="text-cyan-500 font-mono text-[10px] mt-2 underline">{showPopUp.whatsapp}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-8">
+                      {/* LEFT COLUMN: BIO DATA */}
+                      <div className="col-span-4 space-y-4">
+                        <div className="bg-white/5 border border-white/10 rounded-3xl p-5">
+                          <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest mb-1">Domisili</p>
+                          <p className="text-sm font-bold text-slate-200 uppercase">{showPopUp.alamat || 'Area Tidak Terdeteksi'}</p>
+                        </div>
+                        <div className="bg-white/5 border border-white/10 rounded-3xl p-5">
+                          <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest mb-1">Origin / TTL</p>
+                          <p className="text-sm font-bold text-slate-200 uppercase">{showPopUp.ttl || '-'}</p>
+                        </div>
+                        {/* ROBOTIC AVATAR WITH SPINNING CIRCLES */}
+                        <div className="relative aspect-square bg-slate-900 border border-cyan-500/30 rounded-3xl flex items-center justify-center overflow-hidden">
+                          <motion.div animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="absolute inset-4 border-2 border-dashed border-cyan-500/20 rounded-full" />
+                          <motion.div animate={{ rotate: -360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }} className="absolute inset-8 border border-yellow-500/20 rounded-full" />
+                          <span className="text-7xl font-black text-cyan-500 relative z-10">{showPopUp.nama?.charAt(0).toUpperCase()}</span>
+                          <div className="absolute bottom-4 inset-x-0 text-center text-[8px] font-black text-cyan-500 tracking-[0.3em] animate-pulse">BIB-CLASS VERIFIED</div>
+                        </div>
+                      </div>
+
+                      {/* RIGHT COLUMN: HEALING & PSYCHOLOGY */}
+                      <div className="col-span-8 flex flex-col gap-6">
+                        {/* HEALING DIAGNOSTIC BOX */}
+                        <div className="flex-1 bg-cyan-500/5 border border-cyan-500/20 rounded-[2.5rem] p-8 relative overflow-hidden">
+                          <div className="absolute top-0 right-0 p-4 opacity-20"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-cyan-500"><path d="M12 21v-2m0-14V3m8.485 15.485l-1.414-1.414m-12.142 0l-1.414 1.414M21 12h-2M5 12H3m15.485-6.485l-1.414 1.414m-12.142 0l-1.414-1.414" strokeWidth="2" strokeLinecap="round"/></svg></div>
+                          
+                          <h3 className="text-cyan-500 font-black text-[10px] tracking-[0.4em] uppercase mb-6 flex items-center gap-2">
+                            <span className="h-1 w-8 bg-cyan-500 rounded-full" /> Healing Recommendation
+                          </h3>
+
+                          <p className="text-2xl text-slate-100 italic leading-relaxed font-medium mb-8">
+                            "{showPopUp.motivasi_ai || showPopUp.motivasi || "Bersiaplah untuk transformasi jiwa yang luar biasa hari ini."}"
+                          </p>
+
+                          {/* GRAPHIC PULSE: MENTAL STATE */}
+                          <div className="space-y-4">
+                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Mental Energy Pulse</p>
+                            <div className="flex items-end gap-1 h-12">
+                              {[...Array(20)].map((_, i) => (
+                                <motion.div
+                                  key={i}
+                                  animate={{ height: [10, Math.random() * 40 + 10, 10] }}
+                                  transition={{ repeat: Infinity, duration: 1, delay: i * 0.05 }}
+                                  className="flex-1 bg-cyan-500/40 rounded-t-sm"
+                                />
+                              ))}
+                            </div>
+                            <div className="flex justify-between text-[8px] font-mono text-cyan-700 uppercase tracking-[0.3em]">
+                              <span>Anxiety Level: Low</span>
+                              <span>Ready for Healing</span>
+                              <span>Potential: Max</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* FOOTER MESSAGE */}
+                        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-2xl p-4 flex items-center justify-between px-8">
+                          <p className="text-yellow-500 font-black text-[10px] tracking-widest uppercase italic">Selamat Datang di Ekosistem "Bukan Ibu Biasa"</p>
+                          <div className="h-2 w-2 bg-yellow-500 rounded-full animate-ping" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+      {/* MODAL DETAIL PESERTA (MANUAL KLIK) */}
       <AnimatePresence>
         {selectedPeserta && (
           <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
@@ -192,7 +293,6 @@ useEffect(() => {
                 </div>
                 <button onClick={() => setSelectedPeserta(null)} className="h-12 w-12 bg-white/5 rounded-full flex items-center justify-center hover:bg-red-500/20 transition-all font-bold">✕</button>
               </div>
-
               <div className="p-10 grid grid-cols-1 md:grid-cols-2 gap-10">
                 <div className="space-y-4">
                   {[
@@ -208,14 +308,11 @@ useEffect(() => {
                     </div>
                   ))}
                 </div>
-
                 <div className="flex flex-col gap-8">
                   <div className="bg-white p-6 rounded-[2.5rem] flex flex-col items-center justify-center shadow-xl">
                     <QRCodeSVG 
                       value={`ATTENDANCE|${selectedPeserta.whatsapp}|${selectedPeserta.nama?.toUpperCase()}|${selectedPeserta.paket}`} 
-                      size={200}
-                      level="H"
-                      includeMargin={false}
+                      size={200} level="H" includeMargin={false}
                     />
                     <p className="text-[10px] text-black font-black mt-5 tracking-[0.3em] uppercase">Emergency Scan QR</p>
                   </div>
